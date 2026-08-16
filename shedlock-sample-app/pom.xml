@@ -17,7 +17,9 @@
 
 	<properties>
 		<java.version>11</java.version>
-		<testcontainers.version>1.16.0</testcontainers.version>
+		<!-- 1.21.4 ships docker-java 3.4.2 (client API 1.44); 1.21.3 pinned API 1.32, which Docker Engine 29+ on GitHub runners rejects -->
+		<testcontainers.version>1.21.4</testcontainers.version>
+		<junit-jupiter.version>5.10.5</junit-jupiter.version>
 	</properties>
 
 	<dependencies>
@@ -100,6 +102,18 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<!-- Testcontainers falls back to docker-java API 1.32 when this is unset, and modern
+						     Docker daemons reject clients < 1.40 ("client version 1.32 is too old").
+						     Setting api.version makes docker-java use 1.44 instead. -->
+						<api.version>1.44</api.version>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
